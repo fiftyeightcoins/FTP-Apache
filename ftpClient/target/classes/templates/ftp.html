@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>FTP Client</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            max-width:900px;
+            margin:20px auto;
+        }
+
+        form{
+            border:1px solid #ddd;
+            padding:10px;
+            margin:10px 0;
+        }
+
+        input,button{
+            margin:5px;
+            padding:6px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>FTP Client</h2>
+
+<p th:if="${message}" th:text="${message}"></p>
+
+<div th:unless="${isLoggedIn}">
+    <form action="/connect" method="post">
+        <h3>Login</h3>
+
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+
+        <button type="submit">Connect</button>
+    </form>
+</div>
+
+<div th:if="${isLoggedIn}">
+
+    <form action="/disconnect" method="post">
+        <button type="submit">Disconnect</button>
+    </form>
+
+    <form action="/list" method="get">
+        <h3>List Files</h3>
+        <input type="text" name="path" value="/">
+        <button type="submit">Browse</button>
+    </form>
+
+    <form action="/createdirectory" method="post">
+        <h3>Create Directory</h3>
+        <input type="text" name="dirPath" placeholder="/newFolder">
+        <button type="submit">Create</button>
+    </form>
+
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <h3>Upload File</h3>
+
+        <input type="file" name="file" required>
+        <input type="text" name="remotePath" value="/">
+
+        <button type="submit">Upload</button>
+    </form>
+
+    <form action="/rename" method="post">
+        <h3>Rename</h3>
+
+        <input type="text" name="oldPath" placeholder="/old.txt">
+        <input type="text" name="newPath" placeholder="/new.txt">
+
+        <button type="submit">Rename</button>
+    </form>
+
+    <form action="/delete-file" method="post">
+        <h3>Delete File</h3>
+
+        <input type="text" name="filePath" placeholder="/file.txt">
+
+        <button type="submit">Delete</button>
+    </form>
+
+    <form action="/delete-directory" method="post">
+        <h3>Delete Directory</h3>
+
+        <input type="text" name="dirPath" placeholder="/folder">
+
+        <button type="submit">Delete</button>
+    </form>
+
+    <h3>Files</h3>
+
+    <table th:if="${files != null}">
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Actions</th>
+        </tr>
+
+        <tr th:each="file : ${files}">
+            <td th:text="${file.name}"></td>
+            <td th:text="${file.type}"></td>
+            <td th:text="${file.size}"></td>
+
+            <td>
+                <a th:if="${file.type == 'FILE'}"
+                   th:href="@{/download(filePath=${file.path})}">
+                    Download
+                </a>
+
+                <a th:if="${file.type == 'DIR'}"
+                   th:href="@{/list(path=${file.path})}">
+                    Open
+                </a>
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+</body>
+</html>

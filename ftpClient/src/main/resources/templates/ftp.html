@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FTP Client Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+            min-height:100vh;
+            padding:30px;
+            color:white;
+        }
+
+        .container{
+            max-width:1400px;
+            margin:auto;
+        }
+
+        .header{
+            text-align:center;
+            margin-bottom:30px;
+        }
+
+        .header h1{
+            font-size:42px;
+            font-weight:700;
+        }
+
+        .header p{
+            color:#cbd5e1;
+        }
+
+        .message{
+            background:#16a34a;
+            padding:12px;
+            border-radius:12px;
+            margin-bottom:20px;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+            gap:20px;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(15px);
+            border:1px solid rgba(255,255,255,0.15);
+            border-radius:20px;
+            padding:20px;
+            box-shadow:0 10px 30px rgba(0,0,0,.25);
+        }
+
+        .card h3{
+            margin-bottom:15px;
+            color:#38bdf8;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:12px;
+            margin-bottom:10px;
+            background:rgba(255,255,255,.1);
+            color:white;
+            outline:none;
+        }
+
+        input::placeholder{
+            color:#cbd5e1;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:12px;
+            background:#0ea5e9;
+            color:white;
+            cursor:pointer;
+            font-weight:600;
+            transition:.3s;
+        }
+
+        button:hover{
+            background:#0284c7;
+            transform:translateY(-2px);
+        }
+
+        .disconnect-btn{
+            background:#ef4444;
+        }
+
+        .disconnect-btn:hover{
+            background:#dc2626;
+        }
+
+        .file-table{
+            margin-top:25px;
+            overflow:hidden;
+            border-radius:20px;
+            background:rgba(255,255,255,.08);
+            backdrop-filter:blur(15px);
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th{
+            background:rgba(255,255,255,.12);
+            padding:15px;
+            text-align:left;
+        }
+
+        td{
+            padding:15px;
+            border-top:1px solid rgba(255,255,255,.08);
+        }
+
+        tr:hover{
+            background:rgba(255,255,255,.05);
+        }
+
+        .action-btn{
+            display:inline-block;
+            padding:8px 14px;
+            border-radius:10px;
+            text-decoration:none;
+            color:white;
+            background:#0ea5e9;
+            margin-right:5px;
+            transition:.3s;
+        }
+
+        .action-btn:hover{
+            background:#0284c7;
+        }
+
+        .login-card{
+            max-width:450px;
+            margin:40px auto;
+        }
+
+        .status{
+            display:inline-block;
+            padding:6px 12px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:600;
+        }
+
+        .file{
+            background:#2563eb;
+        }
+
+        .dir{
+            background:#9333ea;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🚀 FTP Client Dashboard</h1>
+        <p>Manage files, folders and transfers with ease</p>
+    </div>
+
+    <div th:if="${message}" class="message" th:text="${message}"></div>
+
+    <!-- LOGIN -->
+
+    <div th:unless="${isLoggedIn}">
+        <div class="card login-card">
+            <h3>Login to FTP Server</h3>
+
+            <form action="/connect" method="post">
+                <input type="text" name="username" placeholder="Username" required>
+
+                <input type="password" name="password" placeholder="Password" required>
+
+                <button type="submit">Connect</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div th:if="${isLoggedIn}">
+
+        <form action="/disconnect" method="post" style="margin-bottom:20px;">
+            <button class="disconnect-btn">Disconnect</button>
+        </form>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>Browse Files</h3>
+                <form action="/list" method="get">
+                    <input type="text" name="path" value="/">
+                    <button>Browse</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Create Directory</h3>
+                <form action="/createdirectory" method="post">
+                    <input type="text" name="dirPath" placeholder="/newFolder">
+                    <button>Create</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Upload File</h3>
+                <form action="/upload" method="post" enctype="multipart/form-data">
+                    <input type="file" name="file">
+                    <input type="text" name="remotePath" value="/">
+                    <button>Upload</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Rename</h3>
+                <form action="/rename" method="post">
+                    <input type="text" name="oldPath" placeholder="/old.txt">
+                    <input type="text" name="newPath" placeholder="/new.txt">
+                    <button>Rename</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Delete File</h3>
+                <form action="/delete-file" method="post">
+                    <input type="text" name="filePath" placeholder="/file.txt">
+                    <button>Delete</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Delete Directory</h3>
+                <form action="/delete-directory" method="post">
+                    <input type="text" name="dirPath" placeholder="/folder">
+                    <button>Delete</button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- FILE TABLE -->
+
+        <div class="file-table" th:if="${files != null}">
+
+            <table>
+
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Action</th>
+                </tr>
+
+                <tr th:each="file : ${files}">
+
+                    <td th:text="${file.name}"></td>
+
+                    <td>
+                        <span th:if="${file.type=='FILE'}" class="status file">
+                            FILE
+                        </span>
+
+                        <span th:if="${file.type=='DIR'}" class="status dir">
+                            DIRECTORY
+                        </span>
+                    </td>
+
+                    <td th:text="${file.size}"></td>
+
+                    <td>
+
+                        <a class="action-btn"
+                           th:if="${file.type=='FILE'}"
+                           th:href="@{/download(filePath=${file.path})}">
+                            Download
+                        </a>
+
+                        <a class="action-btn"
+                           th:if="${file.type=='DIR'}"
+                           th:href="@{/list(path=${file.path})}">
+                            Open
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
